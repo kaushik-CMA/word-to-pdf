@@ -1,7 +1,9 @@
 
 # Ignore converted files and source documents
-/input/
-/output/
+input/*
+output/*
+!input/.gitkeep
+!output/.gitkeep
 
 # Python virtual environment
 .venv/

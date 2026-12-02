@@ -1,0 +1,17 @@
+
+# Ignore converted files and source documents
+/input/
+/output/
+
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# uv cache / temporary files
+.python-version
+
+# Visual Studio Code settings (optional)
+.vscode/

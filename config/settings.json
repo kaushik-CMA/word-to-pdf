@@ -6,6 +6,11 @@
     "output_directory": "output",
 
     "services": {
+        "word_to_pdf": {
+            "enabled": true,
+            "delete_processed": true
+        },
+
         "merge": {
             "enabled": true,
             "output_filename": "merged.pdf",

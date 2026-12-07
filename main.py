@@ -1,69 +1,69 @@
 
+import json
 from pathlib import Path
 
-from docx2pdf import convert
+from services import merge
 
 
-# Project directories
+# Application paths
 BASE_DIR = Path(__file__).resolve().parent
-
-INPUT_DIR = BASE_DIR / "input"
-OUTPUT_DIR = BASE_DIR / "output"
+CONFIG_FILE = BASE_DIR / "config" / "settings.json"
 
 
-def create_directories() -> None:
-    """Create input and output folders if they do not exist."""
-    INPUT_DIR.mkdir(exist_ok=True)
-    OUTPUT_DIR.mkdir(exist_ok=True)
+# Available services
+SERVICES = {
+    "merge": merge
+}
 
 
-def convert_documents() -> None:
-    """Convert all DOCX files from input to output."""
+def load_config() -> dict:
+    """Load application configuration."""
 
-    documents = sorted(
-        file
-        for file in INPUT_DIR.iterdir()
-        if file.is_file()
-        and file.suffix.lower() == ".docx"
-        and not file.name.startswith("~$")
-    )
-
-    if not documents:
-        print("No Word documents found in the input folder.")
-        return
-
-    successful = 0
-    failed = 0
-
-    for document in documents:
-        pdf_path = OUTPUT_DIR / f"{document.stem}.pdf"
-
-        print(f"Converting: {document.name}")
-
-        try:
-            convert(str(document), str(pdf_path))
-
-            print(f"Completed: {pdf_path.name}")
-            successful += 1
-
-             # Delete the source document after successful conversion
-            document.unlink()
-            print(f"Deleted input: {document.name}")
-
-        except Exception as error:
-            print(f"Failed: {document.name}")
-            print(f"Reason: {error}")
-            failed += 1
-
-    print("\nConversion Summary")
-    print("----------------")
-    print(f"Successful: {successful}")
-    print(f"Failed:     {failed}")
+    with CONFIG_FILE.open("r", encoding="utf-8") as file:
+        return json.load(file)
 
 
 def main() -> None:
-    create_directories()
-    convert_documents()
+    """Application entry point."""
+
+    # Load configuration
+    config = load_config()
+
+    # Resolve directories relative to project root
+    input_dir = BASE_DIR / config["input_directory"]
+    output_dir = BASE_DIR / config["output_directory"]
+
+    input_dir.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Identify active service
+    service_name = config["active_service"]
+
+    if service_name not in SERVICES:
+        raise ValueError(
+            f"Unknown service: {service_name}"
+        )
+
+    # Get service configuration
+    service_settings = config["services"].get(
+        service_name, {}
+    )
+
+    if not service_settings.get("enabled", False):
+        print(f"Service '{service_name}' is disabled.")
+        return
+
+    # Execute service
+    print(f"Active service: {service_name}")
+    print("-" * 35)
+
+    service = SERVICES[service_name]
+
+    service.process(
+        input_dir,
+        output_dir,
+        service_settings
+    )
 
 
 if __name__ == "__main__":

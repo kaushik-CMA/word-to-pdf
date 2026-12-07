@@ -1,0 +1,15 @@
+
+{
+    "active_service": "merge",
+
+    "input_directory": "input",
+    "output_directory": "output",
+
+    "services": {
+        "merge": {
+            "enabled": true,
+            "output_filename": "merged.pdf",
+            "delete_processed": false
+        }
+    }
+}
